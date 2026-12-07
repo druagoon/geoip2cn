@@ -305,6 +305,14 @@ def test_nftables_template_preserves_other_tables_and_allows_docker_forwarding(t
     assert "flush ruleset" not in rendered
     assert "table inet vps\ndelete table inet vps\n\ntable inet vps {" in rendered
 
+    input_chain = rendered.split("chain input {", 1)[1].split("\n\t}", 1)[0]
+    assert 'iifname { "docker0", "br-*" } accept' in input_chain
+    assert '# iifname { "docker0", "br-*" } tcp dport { 53, 8080 } accept' in input_chain
+    assert input_chain.index('iifname { "docker0", "br-*" } accept') < input_chain.index(
+        "ip saddr != @geoip_whitelist_v4 drop"
+    )
+    assert "meta nfproto ipv4 tcp dport { 22, 80, 443, 9922 } accept" in input_chain
+
     docker_inbound_chain = rendered.split("chain docker_inbound {", 1)[1].split("\n\t}", 1)[0]
     assert docker_inbound_chain.index("ip saddr @allowed_ips accept") < docker_inbound_chain.index(
         "ip saddr @blocked_ips drop"
@@ -315,6 +323,7 @@ def test_nftables_template_preserves_other_tables_and_allows_docker_forwarding(t
     assert docker_inbound_chain.index("ip saddr @geoip_blacklist_v4 drop") < docker_inbound_chain.index(
         "ip saddr @geoip_whitelist_v4 accept"
     )
+    assert docker_inbound_chain.rstrip().endswith("\tdrop")
 
     forward_chain = rendered.split("chain forward {", 1)[1].split("\n\t}", 1)[0]
     assert "ct state established,related accept" in forward_chain

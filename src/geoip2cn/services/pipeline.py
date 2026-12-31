@@ -2,29 +2,27 @@
 
 from __future__ import annotations
 
-import ipaddress
 import logging
-from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from providers.ip2region_xdb import IP2RegionXdbProvider
-from providers.ipinfo_lite import IPinfoLiteProvider
-from renderers.nftables import NftablesRenderer
-from rules.asn_blacklist import (
+from geoip2cn.providers.ip2region_xdb import IP2RegionXdbProvider
+from geoip2cn.providers.ipinfo_lite import IPinfoLiteProvider
+from geoip2cn.renderers.nftables import NftablesRenderer
+from geoip2cn.rules.asn_blacklist import (
     ASNBlacklistRule,
     parse_asn_denylist,
 )
-from rules.asn_whitelist import (
+from geoip2cn.rules.asn_whitelist import (
     ASNWhitelistRule,
     parse_asn_allowlist,
 )
-from rules.city_whitelist import (
+from geoip2cn.rules.city_whitelist import (
     CityWhitelistRule,
     parse_city_whitelist,
 )
-from services.extractors import extract_ipv4_networks_by_rule
-from settings import (
+from geoip2cn.services.extractors import extract_ipv4_networks_by_rule
+from geoip2cn.settings import (
     IP2REGION_XDB_FILE,
     IPINFO_DB_FILE,
     NFTABLES_GEOIP_BLACKLIST_V4_NAME,
@@ -34,14 +32,17 @@ from settings import (
     Settings,
     get_settings,
 )
-from utils import (
+from geoip2cn.utils import (
     parse_country_codes,
     parse_ipv4_networks,
 )
 
 if TYPE_CHECKING:
-    from models import RecordRule
-    from providers.base import GeoIPProvider
+    import ipaddress
+    from collections.abc import Set as AbstractSet
+
+    from geoip2cn.models import RecordRule
+    from geoip2cn.providers.base import GeoIPProvider
 
 logger = logging.getLogger(__name__)
 

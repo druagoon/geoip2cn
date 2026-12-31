@@ -2,8 +2,6 @@
 
 SHELL := bash
 
-PYTHON_VERSION := 3.12
-
 .PHONY: help
 help: ## Print help message
 	@echo "Usage: make [TARGET] [VARIABLES]"
@@ -11,36 +9,13 @@ help: ## Print help message
 
 ##@ Initialization
 
-.PHONY: install-python
-install-python: ## Check and install the specified Python version if not already installed
-	@echo "Checking and installing Python $(PYTHON_VERSION)..."
-	@if uv python find $(PYTHON_VERSION) &>/dev/null; then \
-		uv python install $(PYTHON_VERSION); \
-	fi
-
 .PHONY: init
-init: install-python ## Initialize the python virtual environment
-	@echo "Initializing the python virtual environment..."
-	@echo "This may take a while, please be patient..."
-	@if [[ ! -d ".venv" ]]; then \
-		uv venv --python=$(PYTHON_VERSION); \
-	fi
-	@uv sync --all-extras --all-groups
+init: ## Sync the locked runtime environment
+	uv sync --locked --no-dev
 
 .PHONY: dev
-dev: init ## Set up development environment
-	@echo "Setting up development environment..."
-	@echo "Installing pre-commit hooks and sample configuration..."
-	@if [[ ! -f ".git/hooks/pre-commit" ]]; then \
-		uv run pre-commit install; \
-	fi
-	@if [[ ! -f ".pre-commit-config.yaml" ]]; then \
-		uv run pre-commit sample-config > .pre-commit-config.yaml; \
-	fi
-
-	@echo "Development environment setup complete."
-	@echo "To run linting, use 'make lint'."
-	@echo "To format code, use 'make fmt'."
+dev: ## Sync the locked development environment
+	uv sync --locked
 
 ##@ Lint && Format
 
@@ -49,14 +24,15 @@ fmt: fmt-python fmt-markdown fmt-toml ## Format all files
 
 .PHONY: fmt-python
 fmt-python: ## Format python files
-	uv run black .
+	uv run ruff check --fix
+	uv run ty check --fix
 	uv run isort .
-	uv run ruff check --fix .
+	uv run ruff format
 
 .PHONY: fmt-markdown
 fmt-markdown: ## Format markdown files
-	rumdl fmt
 	rumdl check --fix
+	rumdl fmt
 
 .PHONY: fmt-toml
 fmt-toml: ## Format toml files
@@ -79,10 +55,9 @@ lint-yaml: ## Check yaml files
 
 .PHONY: lint-python
 lint-python: ## Check python files
-	uv run black --check --diff --color .
 	uv run isort --check-only --diff --color .
 	uv run ruff check
-	uv run mypy --pretty .
+	uv run ruff format --check
 	uv run ty check
 
 .PHONY: test
@@ -90,5 +65,5 @@ test: ## Run tests
 	uv run pytest tests
 
 .PHONY: run
-run: ## Run the main.py script
-	uv run main.py
+run: ## Render nftables configuration
+	uv run --locked --no-dev geoip2cn render

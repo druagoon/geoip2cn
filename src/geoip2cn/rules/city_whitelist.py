@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from models import (
+from geoip2cn.models import (
     GeoRecord,
     ProviderCapability,
 )
-from settings import Settings
-from utils import split_comma
+from geoip2cn.settings import Settings
+from geoip2cn.utils import split_comma
 
 
 @dataclass(frozen=True)

@@ -4,8 +4,8 @@ import ipaddress
 
 import pytest
 
-from models import GeoRecord
-from rules.asn_whitelist import (
+from geoip2cn.models import GeoRecord
+from geoip2cn.rules.asn_whitelist import (
     ASNWhitelistRule,
     parse_asn_allowlist,
 )

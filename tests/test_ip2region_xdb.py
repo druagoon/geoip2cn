@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import ipaddress
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
-from providers.ip2region_xdb import IP2RegionXdbProvider
+from geoip2cn.providers.ip2region_xdb import IP2RegionXdbProvider
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 VECTOR_INDEX_LENGTH = 256 * 256 * 8
 HEADER_LENGTH = 256
@@ -51,7 +54,7 @@ def test_ip2region_provider_download_error_stays_sanitized(monkeypatch: pytest.M
         del url, destination, timeout, error_context
         raise RuntimeError("Database download error: provider=ip2region_xdb request_error=Timeout")
 
-    monkeypatch.setattr("providers.ip2region_xdb.download_file", fake_download_file)
+    monkeypatch.setattr("geoip2cn.providers.ip2region_xdb.download_file", fake_download_file)
 
     with pytest.raises(
         RuntimeError, match=r"Database download error: provider=ip2region_xdb request_error=Timeout"

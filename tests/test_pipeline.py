@@ -1,39 +1,44 @@
 from __future__ import annotations
 
 import ipaddress
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Set as AbstractSet,
+from typing import (
+    TYPE_CHECKING,
+    cast,
 )
-from pathlib import Path
-from typing import cast
 
 import pytest
 
-from models import (
+from geoip2cn.models import (
     GeoRecord,
     ProviderCapability,
     RecordRule,
 )
-from providers.base import GeoIPProvider
-from providers.ip2region_xdb import IP2RegionXdbProvider
-from providers.ipinfo_lite import IPinfoLiteProvider
-from renderers.nftables import NftablesRenderer
-from rules.asn_blacklist import ASNBlacklistRule
-from rules.asn_whitelist import ASNWhitelistRule
-from rules.city_whitelist import CityWhitelistRule
-from services.extractors import extract_ipv4_networks_by_rule
-from services.pipeline import (
+from geoip2cn.providers.base import GeoIPProvider
+from geoip2cn.providers.ip2region_xdb import IP2RegionXdbProvider
+from geoip2cn.providers.ipinfo_lite import IPinfoLiteProvider
+from geoip2cn.renderers.nftables import NftablesRenderer
+from geoip2cn.rules.asn_blacklist import ASNBlacklistRule
+from geoip2cn.rules.asn_whitelist import ASNWhitelistRule
+from geoip2cn.rules.city_whitelist import CityWhitelistRule
+from geoip2cn.services.extractors import extract_ipv4_networks_by_rule
+from geoip2cn.services.pipeline import (
     ExtractionJob,
     NftablesPipeline,
     build_nftables_pipeline,
 )
-from settings import (
+from geoip2cn.settings import (
     NFTABLES_GEOIP_BLACKLIST_V4_NAME,
     NFTABLES_GEOIP_WHITELIST_V4_NAME,
     TEMPLATE_DIR,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Iterable,
+        Iterator,
+        Set as AbstractSet,
+    )
+    from pathlib import Path
 
 
 class StubProvider(GeoIPProvider):
@@ -138,7 +143,7 @@ def test_nftables_pipeline_run_passes_extracted_networks_to_renderer(monkeypatch
         assert len(rules) == 1
         return (jobs[provider.name],)
 
-    monkeypatch.setattr("services.pipeline.extract_ipv4_networks_by_rule", fake_extract_ipv4_networks_by_rule)
+    monkeypatch.setattr("geoip2cn.services.pipeline.extract_ipv4_networks_by_rule", fake_extract_ipv4_networks_by_rule)
 
     pipeline = NftablesPipeline(
         blacklist_job=ExtractionJob(

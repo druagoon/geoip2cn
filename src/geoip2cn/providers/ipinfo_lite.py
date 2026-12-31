@@ -5,23 +5,29 @@ from __future__ import annotations
 import datetime
 import ipaddress
 import logging
-from collections.abc import Iterator
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import maxminddb
 
-from models import (
+from geoip2cn.models import (
     GeoRecord,
     ProviderCapability,
 )
-from providers.base import GeoIPProvider
-from settings import (
+from geoip2cn.providers.base import GeoIPProvider
+from geoip2cn.settings import (
     IPINFO_LITE_DOWNLOAD_URL,
     REQUEST_TIMEOUT_SECONDS,
     Settings,
     get_settings,
 )
-from utils import download_file
+from geoip2cn.utils import download_file
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Iterator,
+        Mapping,
+    )
+    from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +73,7 @@ class IPinfoLiteProvider(GeoIPProvider):
         logger.info("Database read: provider=ipinfo_lite source=%s", self.db_file)
         with maxminddb.open_database(self.db_file) as reader:
             for network, record in reader:
-                if isinstance(network, ipaddress.IPv6Network):
+                if isinstance(network, ipaddress.IPv6Network) or not isinstance(record, dict):
                     continue
                 try:
                     geo_record = self._to_record(network, record)
@@ -81,7 +87,7 @@ class IPinfoLiteProvider(GeoIPProvider):
     def _to_record(
         self,
         network: str | ipaddress.IPv4Network | ipaddress.IPv6Network,
-        data: dict[str, object],
+        data: Mapping[str, object],
     ) -> GeoRecord:
         parsed_network = (
             network

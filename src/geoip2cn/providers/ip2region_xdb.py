@@ -4,19 +4,22 @@ from __future__ import annotations
 
 import ipaddress
 import logging
-from collections.abc import Iterator
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-from models import (
+from geoip2cn.models import (
     GeoRecord,
     ProviderCapability,
 )
-from providers.base import GeoIPProvider
-from settings import (
+from geoip2cn.providers.base import GeoIPProvider
+from geoip2cn.settings import (
     IP2REGION_XDB_DOWNLOAD_URL,
     REQUEST_TIMEOUT_SECONDS,
 )
-from utils import download_file
+from geoip2cn.utils import download_file
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from pathlib import Path
 
 logger = logging.getLogger(__name__)
 

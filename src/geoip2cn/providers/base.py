@@ -6,11 +6,12 @@ from abc import (
     ABC,
     abstractmethod,
 )
-from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from models import (
+    from collections.abc import Iterator
+
+    from geoip2cn.models import (
         GeoRecord,
         ProviderCapability,
     )

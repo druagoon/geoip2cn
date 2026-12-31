@@ -1,19 +1,21 @@
 from __future__ import annotations
 
 import ipaddress
-from pathlib import Path
 from types import MappingProxyType
-from typing import Self
+from typing import (
+    TYPE_CHECKING,
+    Self,
+)
 
 import pytest
 import requests
 
-from rules.asn_blacklist import parse_asn_denylist
-from rules.city_whitelist import (
+from geoip2cn.rules.asn_blacklist import parse_asn_denylist
+from geoip2cn.rules.city_whitelist import (
     Region,
     parse_city_whitelist,
 )
-from utils import (
+from geoip2cn.utils import (
     dotv,
     dotv_str,
     download_file,
@@ -22,6 +24,9 @@ from utils import (
     request_json,
     split_comma,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 TEST_TIMEOUT_SECONDS = 1
 
@@ -53,7 +58,7 @@ def test_request_json_hides_url_on_request_exception(monkeypatch: pytest.MonkeyP
         del timeout
         raise requests.ConnectionError(f"failed for {url}")
 
-    monkeypatch.setattr("utils.requests.get", fake_get)
+    monkeypatch.setattr("geoip2cn.utils.requests.get", fake_get)
 
     with pytest.raises(
         RuntimeError, match=r"Release metadata error: provider=maxmind_city: request_error=ConnectionError"
@@ -71,7 +76,7 @@ def test_request_json_hides_url_on_http_error(monkeypatch: pytest.MonkeyPatch) -
         del url, timeout
         return DummyResponse(status_code=403, payload={})
 
-    monkeypatch.setattr("utils.requests.get", fake_get)
+    monkeypatch.setattr("geoip2cn.utils.requests.get", fake_get)
 
     with pytest.raises(
         RuntimeError, match=r"Release metadata error: provider=maxmind_city: status_code=403"
@@ -90,7 +95,7 @@ def test_download_file_hides_url_on_request_exception(monkeypatch: pytest.Monkey
         del stream, timeout
         raise requests.Timeout(f"timed out for {url}")
 
-    monkeypatch.setattr("utils.requests.get", fake_get)
+    monkeypatch.setattr("geoip2cn.utils.requests.get", fake_get)
 
     with pytest.raises(
         RuntimeError, match=r"Database download error: provider=ipinfo_lite: request_error=Timeout"
@@ -114,7 +119,7 @@ def test_download_file_hides_url_on_http_error(monkeypatch: pytest.MonkeyPatch, 
         del url, stream, timeout
         return DummyResponse(status_code=401)
 
-    monkeypatch.setattr("utils.requests.get", fake_get)
+    monkeypatch.setattr("geoip2cn.utils.requests.get", fake_get)
 
     with pytest.raises(
         RuntimeError, match=r"Database download error: provider=ipinfo_lite: status_code=401"

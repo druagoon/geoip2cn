@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from logging_config import build_logging_config
-from settings import get_settings
+from geoip2cn.logging_config import build_logging_config
+from geoip2cn.settings import get_settings
 
 if TYPE_CHECKING:
     import pytest

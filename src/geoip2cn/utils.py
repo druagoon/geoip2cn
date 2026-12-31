@@ -11,13 +11,16 @@ from collections.abc import (
     Generator,
     Mapping,
 )
-from pathlib import Path
 from typing import (
+    TYPE_CHECKING,
     Any,
     overload,
 )
 
 import requests
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -41,16 +44,14 @@ def dotv_str(data: Mapping[str, object], key: str, default: str = "") -> str:
 
 
 @overload
-def split_comma(value: str, *, strip: bool = True, callback: None = None) -> Generator[str, None, None]: ...
+def split_comma(value: str, *, strip: bool = True, callback: None = None) -> Generator[str]: ...
 
 
 @overload
-def split_comma[T](value: str, *, strip: bool = True, callback: Callable[[str], T]) -> Generator[T, None, None]: ...
+def split_comma[T](value: str, *, strip: bool = True, callback: Callable[[str], T]) -> Generator[T]: ...
 
 
-def split_comma[T](
-    value: str, *, strip: bool = True, callback: Callable[[str], T] | None = None
-) -> Generator[str | T, None, None]:
+def split_comma[T](value: str, *, strip: bool = True, callback: Callable[[str], T] | None = None) -> Generator[str | T]:
     """Yield non-empty comma-separated items, optionally stripped and transformed."""
     for item in value.split(","):
         parsed_item = item.strip() if strip else item

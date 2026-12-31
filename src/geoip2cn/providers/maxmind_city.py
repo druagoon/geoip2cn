@@ -4,30 +4,35 @@ from __future__ import annotations
 
 import ipaddress
 import logging
-from collections.abc import Iterator
-from pathlib import Path
 from typing import (
-    Any,
+    TYPE_CHECKING,
 )
 
 import maxminddb
 
-from models import (
+from geoip2cn.models import (
     GeoRecord,
     ProviderCapability,
 )
-from providers.base import GeoIPProvider
-from settings import (
+from geoip2cn.providers.base import GeoIPProvider
+from geoip2cn.settings import (
     MAXMIND_CITY_ASSET_NAME,
     MAXMIND_RELEASE_API_URL,
     REQUEST_TIMEOUT_SECONDS,
 )
-from utils import (
+from geoip2cn.utils import (
     dotv_str,
     download_file,
     request_json,
     sha256sum,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        Iterator,
+        Mapping,
+    )
+    from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +107,7 @@ class MaxMindCityProvider(GeoIPProvider):
         logger.info("Database read: provider=maxmind_city source=%s", self.db_file)
         with maxminddb.open_database(self.db_file) as reader:
             for network, record in reader:
-                if isinstance(network, ipaddress.IPv6Network):
+                if isinstance(network, ipaddress.IPv6Network) or not isinstance(record, dict):
                     continue
                 try:
                     geo_record = self._to_record(network, record)
@@ -115,7 +120,7 @@ class MaxMindCityProvider(GeoIPProvider):
     def _to_record(
         self,
         network: str | ipaddress.IPv4Network | ipaddress.IPv6Network,
-        data: dict[str, Any],
+        data: Mapping[str, object],
     ) -> GeoRecord:
         subdivisions = data.get("subdivisions")
         province = ""

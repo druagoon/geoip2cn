@@ -1,10 +1,13 @@
 [global]
-disable = ["MD033"]
 respect-gitignore = true
+disable = ["MD033"]
 
 [MD013]
-line-length = 120
+line-length = 0
 reflow = true
+reflow-mode = "sentence-per-line"
+code-blocks = false
+cjk-soft-break = "join"
 
 [MD029]
 style = "ordered"
@@ -27,3 +30,6 @@ style = "leading_and_trailing"
 [MD060]
 enabled = true
 style = "aligned"
+
+[MD089]
+enabled = true

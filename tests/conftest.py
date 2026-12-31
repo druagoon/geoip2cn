@@ -1,21 +1,17 @@
 from __future__ import annotations
 
-import sys
-from collections.abc import Iterator
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+from geoip2cn.settings import get_settings
 
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 
 @pytest.fixture(autouse=True)
 def clear_settings_cache() -> Iterator[None]:
-    from settings import get_settings
-
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

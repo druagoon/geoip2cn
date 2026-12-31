@@ -1,32 +1,36 @@
 [project]
-name = "geoip2city"
+name = "geoip2cn"
 version = "0.1.0"
-description = "Add your description here"
+description = "Generate nftables IPv4 sets from GeoIP data"
 readme = "README.md"
-requires-python = ">=3.12,<3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
 dependencies = [
   "Jinja2>=3.1.6",
-  "maxminddb>=3.2.0",
-  "pydantic-settings>=2.16.2",
+  "maxminddb>=3.3.0",
+  "pydantic-settings>=2.16.4",
   "requests>=2.34.2",
+  "typer>=0.35.0",
 ]
+
+[project.scripts]
+geoip2cn = "geoip2cn.cli:app"
 
 [dependency-groups]
 dev = [
-  "black>=26.10.1",
   "isort[colors]>=9.0.2",
-  "mypy>=2.4.1",
-  "prek>=0.5.10",
   "pytest>=9.2.0",
-  "ruff>=0.17.4",
-  "ty>=0.0.98",
-  "types-requests>=2.33.0.20261030",
+  "ruff>=0.17.8",
+  "ty>=1.5.0",
 ]
 
-[tool.black]
-line-length = 120
-target-version = ["py312"]
-#skip-string-normalization = true
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.isort]
 profile = "black"
@@ -35,19 +39,14 @@ combine_as_imports = true
 line_length = 120
 
 [tool.ruff]
+target-version = "py314"
 line-length = 120
-target-version = "py312"
 
 [tool.ruff.format]
 docstring-code-format = true
 line-ending = "lf"
 
 [tool.ruff.lint]
-ignore = [
-  "E501",
-  "TC003",
-  "TC006",
-]
 select = [
   "ANN",
   "B",
@@ -64,9 +63,18 @@ select = [
   "RUF",
   "SIM",
   "TC",
+  "TID252",
   "UP",
   "W",
 ]
+ignore = [
+  "E501",
+  "TC006",
+]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+force-wrap-aliases = true
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
@@ -75,32 +83,14 @@ select = [
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
-[tool.ruff.lint.isort]
-combine-as-imports = true
-force-wrap-aliases = true
-
-[tool.mypy]
-exclude_gitignore = true
-python_version = "3.12"
-strict = true
-strict_equality = true
-check_untyped_defs = true
-disallow_incomplete_defs = true
-disallow_untyped_decorators = true
-disallow_untyped_defs = true
-no_implicit_optional = true
-warn_no_return = true
-warn_redundant_casts = true
-warn_return_any = true
-warn_unreachable = true
-warn_unused_configs = true
-warn_unused_ignores = true
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-decorators = ["typer.Typer.command", "typer.Typer.callback"]
 
 [tool.ty.environment]
-python-version = "3.12"
+python-version = "3.14"
 
 [tool.ty.rules]
 dynamic-function-decorator-return = "error"
 missing-type-argument = "error"
 possibly-unresolved-reference = "warn"
-unsound-return-statement = "error"
+unsound-return = "error"

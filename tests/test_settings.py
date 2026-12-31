@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from settings import Settings
+from geoip2cn.settings import Settings
 
 
 @pytest.mark.parametrize(

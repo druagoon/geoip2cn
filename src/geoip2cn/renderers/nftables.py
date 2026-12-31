@@ -4,18 +4,21 @@ from __future__ import annotations
 
 import ipaddress
 import logging
-from collections.abc import Iterable
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from jinja2 import (
     Environment,
     FileSystemLoader,
 )
 
-from settings import (
+from geoip2cn.settings import (
     NFTABLES_GEOIP_BLACKLIST_V4_NAME,
     NFTABLES_GEOIP_WHITELIST_V4_NAME,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from pathlib import Path
 
 logger = logging.getLogger(__name__)
 

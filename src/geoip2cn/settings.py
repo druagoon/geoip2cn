@@ -11,10 +11,9 @@ from pydantic_settings import (
     SettingsConfigDict,
 )
 
-BASE_DIR = Path(__file__).resolve().parent
-DB_DIR = BASE_DIR / "db"
-OUTPUT_DIR = BASE_DIR / "outputs"
-TEMPLATE_DIR = BASE_DIR / "templates"
+DB_DIR = Path("db")
+OUTPUT_DIR = Path("outputs")
+TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 
 IPINFO_DB_FILE = DB_DIR / "ipinfo_lite.mmdb"
 MAXMIND_CITY_DB_FILE = DB_DIR / "GeoLite2-City.mmdb"

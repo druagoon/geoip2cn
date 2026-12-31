@@ -8,8 +8,8 @@ import time
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from models import RecordRule
-    from providers.base import GeoIPProvider
+    from geoip2cn.models import RecordRule
+    from geoip2cn.providers.base import GeoIPProvider
 
 logger = logging.getLogger(__name__)
 

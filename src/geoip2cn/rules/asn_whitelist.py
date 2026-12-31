@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from models import (
+from geoip2cn.models import (
     GeoRecord,
     ProviderCapability,
 )
-from utils import split_comma
+from geoip2cn.utils import split_comma
 
 
 def parse_asn_allowlist(value: str) -> tuple[str, ...]:

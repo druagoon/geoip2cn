@@ -7,7 +7,7 @@ import logging
 import logging.config
 from typing import Any
 
-from settings import get_settings
+from geoip2cn.settings import get_settings
 
 
 class RFC3339Formatter(logging.Formatter):
